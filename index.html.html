@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D&D Works — Biblioteca de efeitos (consolidado)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #000000;
+    --bg2: #0a0a0a;
+    --card-bg: #151515;
+    --card-bg-4: #1e1e1e;
+    --line: #252525;
+    --line2: #333333;
+    --text: #ffffff;
+    --text-dim: #a0a0a0;
+    --text3: #666666;
+    --accent: #7D00FF;
+    --accent2: #6600cc;
+    --accent-soft: #25004d;
+    --green: #37CF86;
+    --green-glow: rgba(55,207,134,0.45);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background: var(--bg); color:var(--text);
+    font-family:'Sora',sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden;
+  }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+
+  /* ============================================================
+     CAMADA GLOBAL — fundo animado (estrelas + grid + glows)
+     ============================================================ */
+  .bg-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .bg-base{ position:absolute; inset:0; background: radial-gradient(ellipse at bottom, #151515 0%, #000000 100%); }
+  .stars{ position:absolute; inset:0; width:1px; height:1px; background:transparent; }
+  .parallax-layer{ position:absolute; inset:-60px; will-change: transform; }
+  .stars-sm{ animation: animStar 100s linear infinite; }
+  .stars-md{ width:2px; height:2px; animation: animStar 150s linear infinite; }
+  @keyframes animStar{ 0%{transform:translateY(0);} 100%{transform:translateY(-2000px);} }
+  .grid-overlay{
+    position:absolute; inset:0; z-index:1; opacity:0.5;
+    background-size:40px 40px;
+    background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(circle, black 40%, transparent 90%);
+    mask-image: radial-gradient(circle, black 40%, transparent 90%);
+  }
+  .glow{ position:absolute; border-radius:50%; mix-blend-mode:screen; background:var(--accent); opacity:0.12; }
+  .glow-1{ top:-10%; left:18%; width:32rem; height:32rem; filter:blur(7.5rem); }
+  .glow-2{ bottom:6%; right:6%; width:26rem; height:26rem; filter:blur(6.5rem); opacity:0.08; }
+
+  /* ============================================================
+     CAMADA GLOBAL — halo de cursor (5 bolas, roxo → verde, com atraso)
+     ============================================================ */
+  .cursor-halo{ position:fixed; inset:0; z-index:80; pointer-events:none; }
+  .cursor-halo span{ position:absolute; top:0; left:0; width:8px; height:8px; border-radius:50%; opacity:0; transition:opacity 250ms ease; }
+  .cursor-halo span:nth-child(1){ background: rgba(125,0,255,0.95);  box-shadow:0 0 18px rgba(125,0,255,0.4); }
+  .cursor-halo span:nth-child(2){ background: rgba(105,60,230,0.8);  box-shadow:0 0 17px rgba(105,60,230,0.3); }
+  .cursor-halo span:nth-child(3){ background: rgba(70,140,180,0.65); box-shadow:0 0 16px rgba(70,140,180,0.26); }
+  .cursor-halo span:nth-child(4){ background: rgba(40,220,90,0.55);  box-shadow:0 0 15px rgba(40,220,90,0.24); }
+  .cursor-halo span:nth-child(5){ background: rgba(57,255,20,0.6);   box-shadow:0 0 16px rgba(57,255,20,0.3); }
+  .cursor-halo.active span{ opacity:1; }
+
+  /* ============================================================
+     NAV interno de navegação entre seções (só deste arquivo de referência)
+     ============================================================ */
+  .demo-nav{
+    position:sticky; top:0; z-index:90;
+    display:flex; gap:24px; padding:18px 40px;
+    background: color-mix(in oklch, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px); border-bottom:1px solid var(--line);
+  }
+  .demo-nav a{ color:var(--text-dim); text-decoration:none; font-size:0.85rem; font-weight:600; }
+  .demo-nav a:hover{ color:var(--text); }
+  .demo-nav .brand{ font-family:'Sora',sans-serif; font-weight:700; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-right:auto; }
+
+  /* ============================================================
+     Blocos de introdução de cada seção
+     ============================================================ */
+  .intro{ position:relative; z-index:10; padding: 70px 40px 20px; max-width:720px; }
+  .intro .kicker{ font-family:'Sora',sans-serif; font-weight:700; font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .intro h1{ font-size:1.6rem; margin-bottom:10px; }
+  .intro p{ color:var(--text-dim); }
+
+  /* ============================================================
+     MODELO A e B — cards
+     ============================================================ */
+  .wrap{ position:relative; z-index:10; max-width:1080px; margin:0 auto; padding: 20px 40px 90px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:24px; margin-bottom:56px; }
+
+  .card-glow{
+    position:relative; background:var(--card-bg);
+    border:1px solid transparent; border-radius:var(--radius-lg);
+    padding:28px 26px; transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .card-glow:hover{
+    border-color: var(--green);
+    box-shadow: 0 0 0 1px var(--green-glow), 0 0 24px -4px var(--green-glow);
+    transform: translateY(-2px);
+  }
+  .card-glow .dot{
+    position:absolute; top:18px; right:22px; width:8px; height:8px; border-radius:50%;
+    background: var(--green); box-shadow:0 0 10px var(--green-glow);
+    opacity:0; transition: opacity .3s ease;
+  }
+  .card-glow:hover .dot{ opacity:1; }
+  .card-icon{ width:40px; height:40px; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; margin-bottom:20px; font-size:1.1rem; background: rgba(55,207,134,0.25); }
+  .card-glow h3{ font-size:1.05rem; margin-bottom:10px; }
+  .card-glow p{ color:var(--text-dim); font-size:0.92rem; line-height:1.55; }
+
+  .card-bar{
+    position:relative; background:var(--card-bg);
+    border-radius:var(--radius-lg); padding:28px 26px 26px 30px;
+    border-left: 3px solid var(--line);
+    transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .card-bar.hover-purple:hover{
+    border-left-color: var(--accent);
+    background: #1c0f2e;
+  }
+  .card-bar.hover-green:hover{
+    border-left-color: var(--green);
+    box-shadow: -3px 0 10px -6px rgba(55,207,134,0.15);
+    background: #10221a;
+  }
+  .card-bar h3{ font-size:1.05rem; margin-bottom:16px; line-height:1.4; }
+  .row{ display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:0.9rem; color:var(--text-dim); }
+  .row b{ color:var(--text); font-weight:600; }
+  .cta-mini{
+    display:block; text-align:center; margin-top:18px; padding:11px; border-radius:var(--radius);
+    background: var(--card-bg-4); color:var(--text); font-size:0.88rem; font-weight:600; text-decoration:none;
+  }
+
+  /* ============================================================
+     MODELO C — painéis empilhando (sticky), cada um cobre o anterior
+     ============================================================ */
+  .csection{ position:relative; }
+  .cpanel{
+    position: sticky; top:0; height:100vh;
+    display:flex; align-items:center;
+    padding: 0 60px;
+  }
+  .cpanel-surface{
+    width:100%; max-width:1200px; height:520px; margin:0 auto;
+    border-radius: var(--radius-lg);
+    padding: 56px 60px;
+    display:grid; grid-template-columns: 1.05fr 0.95fr; gap:60px; align-items:center;
+    position:relative; overflow:hidden;
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.65);
+  }
+  .cpanel:nth-child(1) .cpanel-surface{ background: linear-gradient(155deg, #2b1246, #0d0710); }
+  .cpanel:nth-child(2) .cpanel-surface{ background: linear-gradient(155deg, #1c1846, #0d0f18); }
+  .cpanel:nth-child(3) .cpanel-surface{ background: linear-gradient(155deg, #103a42, #071a1e); }
+  .cpanel:nth-child(4) .cpanel-surface{ background: linear-gradient(155deg, #123d2c, #07160f); }
+  .cpanel:nth-child(1){ z-index:1; }
+  .cpanel:nth-child(2){ z-index:2; }
+  .cpanel:nth-child(3){ z-index:3; }
+  .cpanel:nth-child(4){ z-index:4; }
+
+  .cpanel .step-card{
+    background: rgba(0,0,0,0.5);
+    border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-lg);
+    padding:22px; backdrop-filter: blur(6px);
+  }
+  .cpanel .step-card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .cpanel .step-card-head b{ font-size:0.98rem; }
+  .cpanel .step-card-head span{ color:var(--text-dim); font-size:0.82rem; }
+  .cpanel .status{
+    font-family:'Sora',sans-serif; font-weight:600; font-size:0.68rem; padding:4px 10px; border-radius:999px;
+    background: rgba(55,207,134,0.15); color: var(--green); display:inline-flex; align-items:center; gap:6px;
+  }
+  .cpanel .status::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--green); }
+  .cpanel .chips{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .cpanel .chip{ background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius); padding:14px 10px; text-align:center; }
+  .cpanel .chip .ic{ width:30px; height:30px; border-radius:var(--radius); background: rgba(55,207,134,0.25); margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; }
+  .cpanel .chip b{ display:block; font-size:0.82rem; margin-bottom:2px; }
+  .cpanel .chip span{ font-size:0.7rem; color: var(--green); }
+  .cpanel .subcard{ background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .cpanel .subcard b{ font-size:0.85rem; }
+  .cpanel .subcard small{ color:var(--text-dim); font-size:0.75rem; display:block; }
+  .cpanel .subcard .val{ font-family:'JetBrains Mono',monospace; font-size:0.78rem; color: var(--text); background: rgba(255,255,255,0.08); padding:4px 10px; border-radius:999px; }
+
+  .cpanel-num{
+    position:absolute; right:36px; top:50%; transform:translateY(-50%);
+    font-size:11rem; font-weight:800; line-height:1; color: rgba(255,255,255,0.05);
+    z-index:0; user-select:none; pointer-events:none;
+  }
+  .cpanel-text{ position:relative; z-index:1; }
+  .cpanel-text h2{ font-size:2rem; margin-bottom:16px; letter-spacing:-0.02em; }
+  .cpanel-text p{ color:var(--text-dim); font-size:1.02rem; max-width:44ch; margin-bottom:20px; }
+  .cpanel-tags{ display:flex; gap:10px; flex-wrap:wrap; }
+  .cpanel-tag{ background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:999px; padding:8px 16px; font-size:0.82rem; color:var(--text-dim); }
+
+  /* ============================================================
+     MODELO D — vídeo central + depoimentos em marquee
+     ============================================================ */
+  .testimonials{ position:relative; z-index:10; padding: 60px 40px 100px; }
+  .t-grid{
+    max-width:1200px; margin:0 auto;
+    display:grid; grid-template-columns: 1fr 1.3fr 1fr; gap:20px;
+    align-items:center;
+  }
+  .t-col{ display:flex; flex-direction:column; gap:16px; overflow:hidden; height:520px; position:relative; }
+  .t-col::before, .t-col::after{
+    content:""; position:absolute; left:0; right:0; height:60px; z-index:2; pointer-events:none;
+  }
+  .t-col::before{ top:0; background: linear-gradient(180deg, var(--bg), transparent); }
+  .t-col::after{ bottom:0; background: linear-gradient(0deg, var(--bg), transparent); }
+  .t-track{ display:flex; flex-direction:column; gap:16px; animation: scrollUp 44s linear infinite; }
+  .t-col.reverse .t-track{ animation: scrollDown 52s linear infinite; }
+  @keyframes scrollUp{ 0%{ transform: translateY(0); } 100%{ transform: translateY(-50%); } }
+  @keyframes scrollDown{ 0%{ transform: translateY(-50%); } 100%{ transform: translateY(0); } }
+
+  .t-card{
+    background: var(--card-bg); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:20px; font-size:0.88rem; color:var(--text-dim); line-height:1.5;
+  }
+  .t-card .who{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .t-avatar{ width:30px; height:30px; border-radius:50%; background: linear-gradient(135deg, var(--accent), var(--green)); flex-shrink:0; }
+  .t-name{ color:var(--text); font-size:0.85rem; font-weight:600; }
+  .t-role{ font-size:0.75rem; color:var(--text-dim); }
+
+  .t-center{
+    position:relative; border-radius:var(--radius-lg); overflow:hidden; height:560px;
+    background: linear-gradient(160deg, #2b1246, #0d1f17);
+    display:flex; align-items:flex-end; padding:32px;
+  }
+  .t-center-badge{
+    position:absolute; top:20px; left:20px; font-family:'Sora',sans-serif; font-weight:600; font-size:0.68rem;
+    background: rgba(0,0,0,0.4); backdrop-filter: blur(6px); padding:6px 12px; border-radius:999px; color:var(--text);
+  }
+  .t-center h3{ font-size:1.5rem; line-height:1.3; position:relative; z-index:2; }
+
+  footer.note{ position:relative; z-index:10; text-align:center; padding:0 0 60px; color:var(--text-dim); font-size:0.8rem; font-family:'Sora',sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-base"></div>
+  <div class="parallax-layer" data-depth="18" id="pLayer1"><div class="stars stars-sm" id="starsSm"></div></div>
+  <div class="parallax-layer" data-depth="34" id="pLayer2"><div class="stars stars-md" id="starsMd"></div></div>
+  <div class="grid-overlay"></div>
+  <div class="glow glow-1" id="pGlow1"></div>
+  <div class="glow glow-2" id="pGlow2"></div>
+</div>
+<div class="cursor-halo" id="cursorHalo"><span></span><span></span><span></span><span></span><span></span></div>
+
+<nav class="demo-nav">
+  <span class="brand">3D&amp;D Works — efeitos</span>
+  <a href="#modelo-a">Modelo A</a>
+  <a href="#modelo-b">Modelo B</a>
+  <a href="#modelo-c">Modelo C</a>
+  <a href="#modelo-d">Modelo D</a>
+</nav>
+
+<!-- ================= MODELO A ================= -->
+<div class="intro" id="modelo-a">
+  <div class="kicker">Modelo A — passe o mouse nos cards</div>
+  <h1>Borda completa acende no hover</h1>
+  <p>Estado normal: sem borda. Estado em destaque: contorno neon + ponto luminoso no canto. Bom para blocos "prova/funcionalidade" — várias opções de igual peso.</p>
+</div>
+<div class="wrap" style="padding-bottom:20px;">
+  <div class="grid">
+    <div class="card-glow">
+      <span class="dot"></span>
+      <div class="card-icon">01</div>
+      <h3>Precificação e BOM</h3>
+      <p>Custo calculado por impressora, tempo de impressão e lista de materiais.</p>
+    </div>
+    <div class="card-glow">
+      <span class="dot"></span>
+      <div class="card-icon">02</div>
+      <h3>Orçamentos em PDF</h3>
+      <p>Marca própria, paleta de cores e termos jurídicos prontos.</p>
+    </div>
+    <div class="card-glow">
+      <span class="dot"></span>
+      <div class="card-icon">03</div>
+      <h3>PDV presencial + online</h3>
+      <p>Taxa de cada plataforma já calculada no preço.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODELO B ================= -->
+<div class="intro" id="modelo-b">
+  <div class="kicker">Modelo B — uso pontual, para marcar "o item principal"</div>
+  <h1>Barra de destaque na borda esquerda</h1>
+  <p>Os dois cards nascem neutros (cinza). No hover, um acende roxo, o outro acende verde — reação individual, não um estado fixo.</p>
+</div>
+<div class="wrap">
+  <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(300px,1fr));">
+    <div class="card-bar hover-purple">
+      <h3>Prossium se adapta a você e funciona desde o primeiro dia.</h3>
+      <div class="row"><span>Personalizável</span><b>100%</b></div>
+      <div class="row"><span>Tipo de negócio</span><b>Todos</b></div>
+      <a href="#" class="cta-mini">Demonstração</a>
+    </div>
+    <div class="card-bar hover-green">
+      <h3>Nós nos ajustamos e seguimos construindo com o que seu negócio precisa.</h3>
+      <div class="row"><span>Seguimento</span><b>Sempre</b></div>
+      <div class="row"><span>Crescimento</span><b>Conjunto</b></div>
+      <a href="#" class="cta-mini">Contatar</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODELO C ================= -->
+<div class="intro" id="modelo-c">
+  <div class="kicker">Modelo C — painéis empilhando</div>
+  <h1>Cada painel sobe de baixo e cobre o anterior.</h1>
+  <p>O painel fica parado ao ser revelado. Role mais: o próximo painel (com sua própria cor) sobe por cima, cobrindo o painel de trás — que fica visível até ser completamente encoberto.</p>
+</div>
+
+<div class="csection">
+  <div class="cpanel">
+    <div class="cpanel-surface">
+      <div class="step-card">
+        <div class="step-card-head">
+          <div><b>Operação conectada</b><br><span>3 impressoras · Tudo sincronizado</span></div>
+          <span class="status">Ao vivo</span>
+        </div>
+        <div class="chips">
+          <div class="chip"><div class="ic">🖨️</div><b>Ender S1</b><span>Sincronizado</span></div>
+          <div class="chip"><div class="ic">🖨️</div><b>Prusa MK4</b><span>Sincronizado</span></div>
+          <div class="chip"><div class="ic">🖨️</div><b>Bambu X1</b><span>Sincronizado</span></div>
+        </div>
+        <div class="subcard">
+          <div><b>Histórico de produção</b><small>Tempo real, sem planilha</small></div>
+          <span class="val">1.240 trabalhos</span>
+        </div>
+      </div>
+      <div class="cpanel-text">
+        <h2>Conecte sua operação.</h2>
+        <p>Impressoras, materiais e pedidos entram no mesmo lugar, pra o sistema trabalhar com contexto completo.</p>
+        <div class="cpanel-tags"><span class="cpanel-tag">Impressoras</span><span class="cpanel-tag">Materiais</span><span class="cpanel-tag">Pedidos</span></div>
+      </div>
+      <div class="cpanel-num">01</div>
+    </div>
+  </div>
+
+  <div class="cpanel">
+    <div class="cpanel-surface">
+      <div class="step-card">
+        <div class="step-card-head">
+          <div><b>Regra de precificação</b><br><span>Aplicada automaticamente</span></div>
+          <span class="status">Ativo</span>
+        </div>
+        <div class="subcard" style="margin-bottom:12px;">
+          <div><b>Margem mínima</b><small>Por peça, calculada</small></div>
+          <span class="val">32%</span>
+        </div>
+        <div class="subcard">
+          <div><b>Custo de falha reincorporado</b><small>Últimas 30 peças</small></div>
+          <span class="val">R$ 214,60</span>
+        </div>
+      </div>
+      <div class="cpanel-text">
+        <h2>Diga o resultado que você quer.</h2>
+        <p>Defina a margem mínima — o sistema calcula o preço certo considerando material, tempo e histórico de falha.</p>
+        <div class="cpanel-tags"><span class="cpanel-tag">Margem</span><span class="cpanel-tag">Custo de falha</span></div>
+      </div>
+      <div class="cpanel-num">02</div>
+    </div>
+  </div>
+
+  <div class="cpanel">
+    <div class="cpanel-surface">
+      <div class="step-card">
+        <div class="step-card-head">
+          <div><b>Decisão automática</b><br><span>Sem intervenção manual</span></div>
+          <span class="status">Processando</span>
+        </div>
+        <div class="chips">
+          <div class="chip"><div class="ic">💰</div><b>Orçamento</b><span>Gerado</span></div>
+          <div class="chip"><div class="ic">📦</div><b>Estoque</b><span>Reservado</span></div>
+          <div class="chip"><div class="ic">📄</div><b>PDF</b><span>Enviado</span></div>
+        </div>
+      </div>
+      <div class="cpanel-text">
+        <h2>O sistema decide, você aprova.</h2>
+        <p>Orçamento, reserva de material e envio ao cliente — tudo pronto antes de você abrir a planilha que nem existe mais.</p>
+        <div class="cpanel-tags"><span class="cpanel-tag">Orçamento</span><span class="cpanel-tag">Estoque</span><span class="cpanel-tag">PDF</span></div>
+      </div>
+      <div class="cpanel-num">03</div>
+    </div>
+  </div>
+
+  <div class="cpanel">
+    <div class="cpanel-surface">
+      <div class="step-card">
+        <div class="step-card-head">
+          <div><b>Resultado do mês</b><br><span>Atualizado agora</span></div>
+          <span class="status">Fechado</span>
+        </div>
+        <div class="subcard" style="margin-bottom:12px;">
+          <div><b>Lucro líquido</b><small>Todos os canais</small></div>
+          <span class="val">R$ 8.240</span>
+        </div>
+        <div class="subcard">
+          <div><b>Impressora mais rentável</b><small>Este mês</small></div>
+          <span class="val">Bambu X1</span>
+        </div>
+      </div>
+      <div class="cpanel-text">
+        <h2>Acompanhe o que sobrou de verdade.</h2>
+        <p>Não é faturamento — é lucro líquido, por produto e por máquina, atualizado a cada venda.</p>
+        <div class="cpanel-tags"><span class="cpanel-tag">Lucro líquido</span><span class="cpanel-tag">Por impressora</span></div>
+      </div>
+      <div class="cpanel-num">04</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODELO D ================= -->
+<div class="intro" id="modelo-d" style="padding-top:100px;">
+  <div class="kicker">Modelo D — vídeo central + depoimentos em loop</div>
+  <h1>Prova social passando nas laterais.</h1>
+  <p>Coluna da esquerda sobe, coluna da direita desce — looping infinito, sem parar. Centro fixo com destaque.</p>
+</div>
+
+<section class="testimonials">
+  <div class="t-grid">
+    <div class="t-col">
+      <div class="t-track">
+        <div class="t-card">"Parei de descobrir o lucro real só no fim do mês. Agora sei por venda."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Marcos Lima</div><div class="t-role">Studio Prisma 3D</div></div></div>
+        </div>
+        <div class="t-card">"O relatório de prejuízo mudou como eu preciso peça com risco de falha."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Bia Ferreira</div><div class="t-role">BF Impressões</div></div></div>
+        </div>
+        <div class="t-card">"Antes eu cobrava no chute. Agora o sistema calcula, e eu só confirmo."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Diego Alves</div><div class="t-role">Alves Prints</div></div></div>
+        </div>
+        <div class="t-card">"O PDV separado por canal mostrou que meu maior volume não era o mais lucrativo."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Juliana Prado</div><div class="t-role">JP Miniaturas</div></div></div>
+        </div>
+        <div class="t-card">"Parei de descobrir o lucro real só no fim do mês. Agora sei por venda."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Marcos Lima</div><div class="t-role">Studio Prisma 3D</div></div></div>
+        </div>
+        <div class="t-card">"O relatório de prejuízo mudou como eu preciso peça com risco de falha."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Bia Ferreira</div><div class="t-role">BF Impressões</div></div></div>
+        </div>
+        <div class="t-card">"Antes eu cobrava no chute. Agora o sistema calcula, e eu só confirmo."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Diego Alves</div><div class="t-role">Alves Prints</div></div></div>
+        </div>
+        <div class="t-card">"O PDV separado por canal mostrou que meu maior volume não era o mais lucrativo."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Juliana Prado</div><div class="t-role">JP Miniaturas</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="t-center">
+      <div class="t-center-badge">Caso em destaque</div>
+      <h3>"O 3D&D Works virou o único lugar onde eu confio no número do lucro."</h3>
+    </div>
+
+    <div class="t-col reverse">
+      <div class="t-track">
+        <div class="t-card">"Migrei de 6 planilhas pra um sistema só. Nunca mais volto."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Rafael Souza</div><div class="t-role">Impressão RS</div></div></div>
+        </div>
+        <div class="t-card">"O orçamento em PDF sozinho já pagou a assinatura do mês."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Carla Nogueira</div><div class="t-role">Nog3D</div></div></div>
+        </div>
+        <div class="t-card">"Descobri que minha impressora mais usada não era a mais rentável."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Thiago Ramos</div><div class="t-role">TR Fabricação</div></div></div>
+        </div>
+        <div class="t-card">"Suporte respondeu no mesmo dia. Isso conta muito quando você depende disso pra vender."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Aline Costa</div><div class="t-role">Costa 3D Prints</div></div></div>
+        </div>
+        <div class="t-card">"Migrei de 6 planilhas pra um sistema só. Nunca mais volto."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Rafael Souza</div><div class="t-role">Impressão RS</div></div></div>
+        </div>
+        <div class="t-card">"O orçamento em PDF sozinho já pagou a assinatura do mês."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Carla Nogueira</div><div class="t-role">Nog3D</div></div></div>
+        </div>
+        <div class="t-card">"Descobri que minha impressora mais usada não era a mais rentável."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Thiago Ramos</div><div class="t-role">TR Fabricação</div></div></div>
+        </div>
+        <div class="t-card">"Suporte respondeu no mesmo dia. Isso conta muito quando você depende disso pra vender."
+          <div class="who"><div class="t-avatar"></div><div><div class="t-name">Aline Costa</div><div class="t-role">Costa 3D Prints</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="note">// arquivo de referência único — fundo, halo, Modelo A, B, C e D consolidados. Conteúdo de exemplo, textos finais a decidir na implementação.</footer>
+
+<script>
+  function generateStars(count, spread){
+    let s=[]; for(let i=0;i<count;i++){ s.push(Math.floor(Math.random()*spread)+'px '+Math.floor(Math.random()*spread)+'px #fff'); } return s.join(', ');
+  }
+  document.getElementById('starsSm').style.boxShadow = generateStars(300, 2000);
+  document.getElementById('starsMd').style.boxShadow = generateStars(90, 2000);
+
+  // Parallax de fundo: cada camada se move numa velocidade diferente conforme o mouse, dando profundidade
+  (function initParallax(){
+    const layers = [
+      { el: document.getElementById('pLayer1'), depth: 18 },
+      { el: document.getElementById('pLayer2'), depth: 34 },
+      { el: document.getElementById('pGlow1'),  depth: 10 },
+      { el: document.getElementById('pGlow2'),  depth: -8 }
+    ];
+    let targetX = 0, targetY = 0;
+    let curX = 0, curY = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    function tick(){
+      curX += (targetX - curX) * 0.06;
+      curY += (targetY - curY) * 0.06;
+      layers.forEach(l => {
+        if (!l.el) return;
+        l.el.style.transform = 'translate(' + (curX * l.depth) + 'px, ' + (curY * l.depth) + 'px)';
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  document.addEventListener('DOMContentLoaded', initHalo);
+  if (document.readyState !== 'loading') initHalo();
+
+  function initHalo(){
+    const halo = document.getElementById('cursorHalo');
+    if (!halo) return;
+    const dots = Array.from(halo.querySelectorAll('span'));
+
+    const speeds = [0.28, 0.16, 0.095, 0.055, 0.032];
+    const pos = dots.map(() => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
+    let mouseX = pos[0].x, mouseY = pos[0].y;
+    let hasMoved = false;
+
+    window.addEventListener('pointermove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      hasMoved = true;
+      halo.classList.add('active');
+    }, { passive: true });
+
+    document.documentElement.addEventListener('pointerleave', () => halo.classList.remove('active'));
+    window.addEventListener('blur', () => halo.classList.remove('active'));
+
+    function tick(){
+      if (hasMoved) {
+        dots.forEach((dot, i) => {
+          pos[i].x += (mouseX - pos[i].x) * speeds[i];
+          pos[i].y += (mouseY - pos[i].y) * speeds[i];
+          dot.style.transform = 'translate(' + (pos[i].x - 4) + 'px, ' + (pos[i].y - 4) + 'px)';
+        });
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+</script>
+
+</body>
+</html>
